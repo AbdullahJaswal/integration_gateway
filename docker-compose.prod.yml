@@ -1,0 +1,19 @@
+services:
+  api:
+    build:
+      context: ./api
+      dockerfile: docker/Dockerfile.prod
+      target: runtime
+    container_name: integration-gateway-api
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    networks:
+      - gateway
+
+networks:
+  gateway:
+    driver: bridge
