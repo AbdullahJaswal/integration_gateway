@@ -11,9 +11,71 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: postgres
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      STORAGE_DIR: /app/storage
+      PUBLIC_BASE_URL: http://localhost:3000
+      DOWNLOAD_SIGNING_SECRET: prod-download-signing-secret
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - storage_data:/app/storage
+    networks:
+      - gateway
+
+  web:
+    build:
+      context: ./web
+      dockerfile: docker/Dockerfile.prod
+      target: runtime
+    container_name: integration-gateway-web
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      HOSTNAME: 0.0.0.0
+      GATEWAY_URL: http://api:3000/v1
+    depends_on:
+      - api
+    networks:
+      - gateway
+
+  postgres:
+    image: postgres:18-alpine
+    container_name: integration-gateway-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - gateway
+
+  redis:
+    image: redis:8-alpine
+    container_name: integration-gateway-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
     networks:
       - gateway
 
 networks:
   gateway:
     driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  storage_data:

@@ -15,6 +15,15 @@
     "deleteOutDir": true,
     "assets": [],
     "watchAssets": false,
-    "plugins": []
+    "plugins": [
+      {
+        "name": "@nestjs/swagger",
+        "options": {
+          "dtoFileNameSuffix": [".dto.ts"],
+          "introspectComments": true,
+          "classValidatorShim": true
+        }
+      }
+    ]
   }
 }

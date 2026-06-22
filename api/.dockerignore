@@ -6,3 +6,5 @@ docker
 .dockerignore
 *.log
 .DS_Store
+.env
+.env.*
